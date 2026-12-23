@@ -71,7 +71,8 @@ else()
   file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/share/${PROJECT_NAME}/hook/pythonpath.dsv "prepend-non-duplicate;PYTHONPATH;${PYTHON_INSTALL_DIR}")
   install(FILES ${CMAKE_CURRENT_BINARY_DIR}/share/${PROJECT_NAME}/hook/pythonpath.dsv DESTINATION share/${PROJECT_NAME}/hook)
 
-  if(BUILD_TESTING)
+  # Skip adding Python tests in sanitizer builds
+  if(BUILD_TESTING AND NOT (CMAKE_CXX_FLAGS MATCHES "-fsanitize="))
     find_package(ament_cmake_pytest QUIET)
 
     if(ament_cmake_pytest_FOUND)
@@ -100,5 +101,4 @@ else()
       )
     endif()
   endif()
-
 endif()
