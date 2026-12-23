@@ -216,6 +216,8 @@ target_include_directories(vda5050_master
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
 
+option(BUILD_TESTING "Build tests" ON)
+
 option(BUILD_PYTHON "Build Python bindings" ON)
 
 if(BUILD_PYTHON)
@@ -258,8 +260,6 @@ option(BUILD_EXAMPLES "Build examples" ON)
 if(BUILD_EXAMPLES)
   add_subdirectory(examples)
 endif()
-
-option(BUILD_TESTING "Build tests" ON)
 
 if(BUILD_TESTING)
   enable_testing()
