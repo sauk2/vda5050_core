@@ -32,6 +32,10 @@ using vda5050_core::transport::MqttClientInterface;
 namespace {
 
 class PyMqttClientInterface : public MqttClientInterface
+#ifdef VDA5050_PY_SMART_HOLDER
+,
+                              public py::trampoline_self_life_support
+#endif
 {
 public:
   using MqttClientInterface::MqttClientInterface;
@@ -91,6 +95,12 @@ public:
   }
 };
 
+#ifdef VDA5050_PY_SMART_HOLDER
+using MqttClientHolder = py::smart_holder;
+#else
+using MqttClientHolder = std::shared_ptr<MqttClientInterface>;
+#endif
+
 }  // namespace
 
 void bind_transport(py::module_& m)
@@ -98,9 +108,8 @@ void bind_transport(py::module_& m)
   auto m_transport =
     m.def_submodule("transport", "VDA5050 MQTT transport layer");
 
-  py::class_<
-    MqttClientInterface, PyMqttClientInterface,
-    std::shared_ptr<MqttClientInterface> >(m_transport, "MqttClientInterface")
+  py::class_<MqttClientInterface, PyMqttClientInterface, MqttClientHolder>(
+    m_transport, "MqttClientInterface")
     .def(py::init<>())
     .def("connect", &MqttClientInterface::connect)
     .def("disconnect", &MqttClientInterface::disconnect)

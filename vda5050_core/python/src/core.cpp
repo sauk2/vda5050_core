@@ -17,9 +17,10 @@
  */
 
 #include <pybind11/pybind11.h>
-#ifdef PYBIND11_HAS_INTERNALS_WITH_SMART_HOLDER_SUPPORT
-#error "pybind11 >= 3.0 is not supported. Please use pybind11 < 3.0."
-#endif
+// pybind11 2.x and 3.x are both supported. Build against the same pybind11
+// major version as the other pybind11 modules loaded in the same process
+// Mixing 2.x and 3.x can break cross-module type conversion.
+// On 3.x, Python subclasses of trampolined classes use py::smart_holder
 
 #include "vda5050_core_py/client.hpp"
 #include "vda5050_core_py/master.hpp"
@@ -30,6 +31,12 @@
 PYBIND11_MODULE(_core, m)
 {
   m.doc() = "VDA5050 Core Python bindings";
+
+#ifdef PYBIND11_HAS_INTERNALS_WITH_SMART_HOLDER_SUPPORT
+  m.attr("_HAS_SMART_HOLDER") = true;
+#else
+  m.attr("_HAS_SMART_HOLDER") = false;
+#endif
 
   vda5050_core_py::bind_types(m);
   vda5050_core_py::bind_client(m);
